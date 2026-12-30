@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaySlip Private: pay your team without showing salaries</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/600.css">
+<style>
+:root{--ink:#1d1160;--deep:#2b1a8f;--violet:#6c47ff;--coral:#ff5c7a;--sun:#ffc83d;--mint:#35e0b5;--paper:#f7f5ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font:17px/1.6 "DM Sans",system-ui,sans-serif;color:#fff;background:var(--ink);overflow-x:hidden}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque","DM Sans",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(2.7rem,7vw,5.6rem)}
+h2{font-size:clamp(2rem,4.5vw,3.3rem);margin-bottom:14px}
+h3{font-size:1.45rem;margin-bottom:14px}
+#sky{position:fixed;inset:0;z-index:-1}
+.blob{position:fixed;z-index:-2;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.b1{background:var(--violet);top:-20vmax;left:-10vmax}
+.b2{background:var(--coral);bottom:-28vmax;right:-15vmax;animation-delay:-7s;opacity:.4}
+.b3{background:#1597ff;top:35%;left:45%;width:35vmax;height:35vmax;animation-delay:-12s;opacity:.3}
+@keyframes drift{to{transform:translate(12vmax,9vmax) scale(1.25)}}
+.wrap{max-width:1120px;margin:auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:800 1.25rem "Bricolage Grotesque",sans-serif}
+.logo i{width:30px;height:22px;border-radius:5px;background:var(--sun);position:relative;animation:wiggle 4s infinite}
+.logo i:after{content:"";position:absolute;inset:0;background:var(--coral);clip-path:polygon(0 0,100% 0,50% 65%)}
+@keyframes wiggle{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}95%{transform:rotate(10deg)}}
+nav a{color:#fff;text-decoration:none;margin-left:20px;font-weight:600}
+nav a:hover{color:var(--sun)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:78vh;padding:30px 0 60px}
+h1 span{display:inline-block;opacity:0;animation:rise .9s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(70px) rotate(8deg)}to{opacity:1;transform:none}}
+.hero>div>p:not(.note){max-width:46ch;margin:22px 0 30px;font-size:1.15rem;color:#e4deff}
+button,.btn{font:600 1rem "DM Sans",sans-serif;border:0;border-radius:99px;padding:14px 26px;cursor:pointer;background:var(--sun);color:var(--ink);text-decoration:none;display:inline-block;position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,2,.4,1),box-shadow .25s}
+button:hover,.btn:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 14px 30px #0005}
+button:after,.btn:after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff9;transform:skewX(-20deg)}
+button:hover:after,.btn:hover:after{left:120%;transition:left .6s}
+.ghost{background:#ffffff1c;color:#fff}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+/* hero salary board */
+.board{background:var(--paper);color:var(--ink);border-radius:28px;padding:26px;box-shadow:0 40px 80px #0007;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(1.5deg)}50%{transform:translateY(-18px) rotate(-1deg)}}
+.line{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:2px dashed #d8d0ff}
+.line b{font:800 1.5rem "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;padding:2px 12px;border-radius:10px;transition:.4s}
+.private .line b{background:var(--ink);color:var(--mint)}
+.board button{width:100%;margin-top:18px;background:var(--violet);color:#fff}
+.note{font-size:.88rem;opacity:.75;margin-top:10px}
+/* ticker */
+.ticker{background:var(--sun);color:var(--ink);transform:rotate(-2deg) scale(1.03);overflow:hidden;white-space:nowrap;font:800 1.4rem "Bricolage Grotesque",sans-serif;padding:14px 0;margin:10px 0 70px}
+.ticker div{display:inline-block;animation:slide 22s linear infinite}
+.ticker span{margin:0 28px}
+@keyframes slide{to{transform:translateX(-50%)}}
+section{padding:50px 0}
+.reveal{opacity:0;transform:translateY(60px) scale(.95);transition:.8s cubic-bezier(.2,1.3,.4,1)}
+.reveal.in{opacity:1;transform:none}
+.stats{display:flex;flex-wrap:wrap;gap:30px 60px;margin:26px 0 34px}
+.stats .big{font-size:3rem;color:var(--mint);font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:99px;background:#ffffff22;overflow:hidden;margin-bottom:34px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sun),var(--coral),var(--mint));background-size:300% 100%;animation:flow 3s linear infinite;transition:width 1s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flow{to{background-position:300% 0}}
+.cols{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+form{background:var(--paper);color:var(--ink);border-radius:24px;padding:24px}
+label{display:block;font-weight:600;margin-bottom:12px}
+input,textarea{display:block;width:100%;font:400 1rem "DM Sans",sans-serif;color:var(--ink);border:2px solid #d8d0ff;border-radius:12px;padding:11px 13px;margin-top:5px;background:#fff;transition:.25s}
+textarea{resize:vertical;min-height:80px}
+input:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 5px #6c47ff30;outline:0}
+form button{width:100%;background:var(--coral);color:var(--ink)}
+.err{color:#b3123a;font-weight:600;min-height:1.6em;margin-bottom:6px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.worker{display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:center;background:#ffffff14;border:1px solid #ffffff26;backdrop-filter:blur(14px);border-radius:20px;padding:16px;margin-bottom:14px;position:relative;transition:transform .25s,background .3s}
+.worker:hover{transform:translateX(8px);background:#ffffff22}
+.worker.new{animation:pop .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+.face{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 1.4rem "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acts button,.acts .btn{padding:9px 16px;font-size:.92rem}
+.stamp{display:inline-block;border:3px solid var(--mint);color:var(--mint);border-radius:10px;padding:2px 14px;font:800 1.1rem "Bricolage Grotesque",sans-serif;transform:rotate(-8deg)}
+.stamp.slam{animation:slam .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slam{from{transform:scale(4) rotate(20deg);opacity:0}}
+.empty{border:2px dashed #ffffff55;border-radius:20px;padding:40px 24px;text-align:center}
+.empty button{margin-top:16px}
+.tip{background:var(--sun);color:var(--ink);border-radius:24px;padding:24px;margin-bottom:30px;animation:pop .7s cubic-bezier(.2,1.8,.4,1)}
+.tip[hidden]{display:none}
+.sum{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.sum span{background:#fff;border-radius:14px;padding:10px 18px}
+.sum b{font:800 1.6rem "Bricolage Grotesque",sans-serif;display:block}
+.sum .go{background:var(--ink);color:var(--mint);animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px #1d116030}}
+.month{width:auto;display:inline-block;margin:0 0 20px}
+.truth{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.truth div{border-radius:24px;padding:28px;color:var(--ink)}
+.truth ul{padding-left:20px}
+.truth li{margin-bottom:10px}
+footer{padding:50px 0 40px;color:#c9c0ff;font-size:.95rem}
+canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:860px){.hero,.cols,.truth{grid-template-columns:minmax(0,1fr)}.worker{grid-template-columns:52px 1fr}.acts{grid-column:1/-1;justify-content:flex-start}nav .links a:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}h1 span,.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<canvas id="sky"></canvas>
+
+<div class="wrap">
+  <nav>
+    <div class="logo"><i></i>PaySlip Private</div>
+    <div class="links"><a href="#privacy">What stays private</a><a href="#payday">Run payday</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1 aria-label="Payday without the gossip"><span>Payday</span> <span style="animation-delay:.15s">without</span> <span style="animation-delay:.3s">the</span> <span style="animation-delay:.45s;color:var(--sun)">gossip.</span></h1>
+      <p>Pay your team in stablecoins through AnomaPay, so one worker can't look up what another earns.</p>
+      <a class="btn" href="#payday">Run payday</a>
+    </div>
+    <div class="board" id="board">
+      <h3 id="bt">The problem: coworkers can see pay</h3>
+      <div class="line">Ada<b data-v="850">$850</b></div>
+      <div class="line">Tunde<b data-v="620">$620</b></div>
+      <div class="line">Zainab<b data-v="1,100">$1,100</b></div>
+      <button id="hide" type="button">Show it with AnomaPay</button>
+      <p class="note"><span id="bn">Example only, with made-up people. On a public wallet, payments like these can be looked up.</span></p>
+    </div>
+  </header>
+</div>
+
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<main class="wrap">
+  <section id="payday">
+    <h2 class="reveal">Run payday</h2>
+    <p class="reveal">Your team list is saved only in this browser.</p>
+    <div class="stats reveal">
+      <div><div class="big" id="sTotal">0</div>USDC this month</div>
+      <div><div class="big" id="sLeft">0</div>USDC still to pay</div>
+      <div><div class="big" id="sDone">0</div>workers marked as paid</div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Payday progress" aria-valuemin="0" aria-valuemax="100"><i id="progress"></i></div>
+    <div id="tip" class="tip" hidden>
+      <h3>Before you pay</h3>
+      <p>Adding money to AnomaPay is visible on the blockchain. If you haven't added it yet, don't add exactly your payroll total.</p>
+      <div class="sum"><span>Payroll <b id="tPay"></b></span><span class="go">Consider adding <b id="tAdd"></b></span></div>
+      <p>Add it a few days before payday if you can. Whatever is left over stays yours for next month. This lowers the chance of someone guessing your payroll, but doesn't remove it.</p>
+    </div>
+    <label class="reveal">Pay month <input class="month" type="month" id="month"></label>
+    <div class="cols">
+      <form id="form" class="reveal" novalidate>
+        <h3>Add a worker</h3>
+        <label>Name<input id="name" maxlength="40" autocomplete="off" placeholder="Ada Obi"></label>
+        <label>Monthly salary in USDC<input id="salary" inputmode="decimal" placeholder="250"></label>
+        <label>Their AnomaPay request link<textarea id="link" placeholder="https://anomapay.app/personal/pay/..."></textarea></label>
+        <p class="note" style="margin:-4px 0 8px">Ask your worker to create a request for any amount and send you the link. You only do this once.</p>
+        <p class="err" id="err" role="alert"></p>
+        <button>Add to team</button>
+      </form>
+      <div id="team" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2 class="reveal">What stays private, and what doesn't</h2>
+    <div class="truth">
+      <div class="reveal" style="background:var(--mint)"><h3>Private</h3><ul>
+        <li>Transfers made between AnomaPay users from money already inside AnomaPay.</li>
+        <li>Your team list stays in this browser. This site has no server.</li></ul></div>
+      <div class="reveal" style="background:var(--coral)"><h3>Not private</h3><ul>
+        <li>Moving money into or out of AnomaPay can be seen on the blockchain.</li>
+        <li>Anyone using this browser can see your team list.</li>
+        <li>A request link shows its amount to anyone who has the link.</li></ul></div>
+    </div>
+  </section>
+
+  <footer>"Marked as paid" is your own record. Built for the BNB Chain Privacy Hackathon.</footer>
+</main>
+
+<script>
+/* ---------- payment links ---------- */
+const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz',BASE='https://anomapay.app/personal/pay/';
+function b58decode(s){let n=0n,z=0;for(const c of s){const i=A.indexOf(c);if(i<0)throw 0;n=n*58n+BigInt(i)}while(s[z]==='1')z++;const out=[];while(n){out.unshift(Number(n&255n));n>>=8n}return [...Array(z).fill(0),...out]}
+function b58encode(b){let n=0n,s='',z=0;for(const x of b)n=n*256n+BigInt(x);while(n){s=A[Number(n%58n)]+s;n/=58n}while(b[z]===0)z++;return '1'.repeat(z)+s}
+// Link = base58(135-byte pay address + "bsc:usdc|amount")
+function addressFromLink(link){
+  const t=link.trim();
+  if(!t.startsWith(BASE))throw new Error('Paste a link that starts with '+BASE);
+  let b;try{b=b58decode(t.slice(BASE.length))}catch(e){throw new Error('That link has characters that don\'t belong. Copy it again.')}
+  const tail=String.fromCharCode(...b.slice(135));
+  if(b.length<=135||!/^[a-z0-9]+:[a-z0-9]+\|\d+(\.\d+)?$/i.test(tail))throw new Error('That link looks incomplete. Copy the whole link.');
+  if(!tail.toLowerCase().startsWith('bsc:usdc|'))throw new Error('Ask for a link in USDC on BNB Chain.');
+  return b.slice(0,135);
+}
+const payLink=(addr,amount)=>BASE+b58encode([...addr,...Array.from('bsc:usdc|'+amount,c=>c.charCodeAt(0))]);
+
+/* ---------- saved data ---------- */
+let data={team:[],paid:{}};
+try{data=JSON.parse(localStorage.getItem('psp'))||data}catch(e){}
+const save=()=>{try{localStorage.setItem('psp',JSON.stringify(data))}catch(e){}};
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const money=n=>(+n.toFixed(2)).toLocaleString('en-US');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const now=new Date();
+$('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+let month=$('month').value,newest=null,slammed=null;
+
+function count(node,to){
+  const from=+node.dataset.v||0;node.dataset.v=to;
+  if(still){node.textContent=money(to);return}
+  const t0=performance.now();
+  (function step(t){const p=Math.min(1,Math.max(0,(t-t0)/700));node.textContent=money(from+(to-from)*(1-(1-p)**3));if(p<1&&+node.dataset.v===to)requestAnimationFrame(step)})(t0);
+}
+
+function render(){
+  const box=$('team');box.textContent='';
+  const paid=data.paid[month]||{};
+  // workers on the team, plus anyone removed after being paid this month
+  const rows=[...data.team,...Object.values(paid).filter(p=>!data.team.some(w=>w.id===p.id))];
+  let total=0,left=0,done=0;
+  const colors=['--sun','--mint','--coral'];
+  rows.forEach((w,i)=>{
+    const rec=paid[w.id],amt=+(rec?rec.salary:w.salary);
+    total+=amt;rec?done++:left+=amt;
+    const row=el('div','worker'+(w.id===newest?' new':''));
+    const face=el('div','face',w.name[0].toUpperCase());face.style.background=`var(${colors[i%3]})`;
+    const info=el('div');info.append(el('h3','',w.name),el('div','',money(amt)+' USDC'+(w.addr?'':' (sample, no pay link)')));info.firstChild.style.margin=0;
+    const acts=el('div','acts');
+    const btn=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;acts.append(b)};
+    if(rec){
+      acts.append(el('span','stamp'+(w.id===slammed?' slam':''),'Marked paid'));
+      btn('Download payslip','',()=>payslip(rec,month));
+      btn('Undo','ghost',()=>{delete data.paid[month][w.id];save();render()});
+    }else{
+      if(w.addr){const a=el('a','btn','Pay in AnomaPay');a.href=payLink(w.addr,w.salary);a.target='_blank';a.rel='noopener noreferrer';acts.append(a)}
+      btn('Mark as paid','ghost',e=>{
+        (data.paid[month]=data.paid[month]||{})[w.id]={id:w.id,name:w.name,salary:w.salary,addr:w.addr,on:new Date().toLocaleDateString('en-GB',{dateStyle:'long'})};
+        const r=e.target.getBoundingClientRect();save();slammed=w.id;render();slammed=null;burst(r.x+r.width/2,r.y);
+      });
+      btn('Remove','ghost',()=>{if(confirm('Remove '+w.name+' from the team?')){data.team=data.team.filter(x=>x.id!==w.id);save();render()}});
+    }
+    row.append(face,info,acts);box.append(row);
+  });
+  if(!rows.length){
+    const e=el('div','empty');e.append(el('h3','','No one on the team yet'),el('p','','Add your first worker, or load a sample team to look around.'));
+    const b=el('button','','Load sample team');b.type='button';
+    b.onclick=()=>{data.team=[['Ada','850'],['Tunde','620'],['Zainab','1100']].map(([name,salary],i)=>({id:'s'+i,name,salary,addr:null}));save();render()};
+    e.append(b);box.append(e);
+  }
+  // next round figure above the payroll total
+  const step=total<100?10:total<1000?100:500;
+  $('tip').hidden=!left;
+  $('tPay').textContent=money(total)+' USDC';
+  $('tAdd').textContent=money((Math.floor(total/step)+1)*step)+' USDC';
+  newest=null;
+  count($('sTotal'),total);count($('sLeft'),left);count($('sDone'),done);
+  const pct=rows.length?done/rows.length*100:0;
+  $('progress').style.width=pct+'%';$('progress').parentNode.setAttribute('aria-valuenow',Math.round(pct));
+}
+
+$('month').onchange=e=>{if(e.target.value){month=e.target.value;render()}};
+$('form').onsubmit=e=>{
+  e.preventDefault();const f=e.target;
+  try{
+    const name=$('name').value.trim(),salary=$('salary').value.trim();
+    if(!name)throw new Error('Enter the worker\'s name.');
+    if(!/^\d{1,7}(\.\d{1,2})?$/.test(salary)||!(+salary>0))throw new Error('Enter a salary such as 250 or 250.50.');
+    const addr=addressFromLink($('link').value);
+    newest=Date.now().toString(36);
+    data.team.push({id:newest,name,salary,addr});save();f.reset();$('err').textContent='';render();
+  }catch(x){$('err').textContent=x.message;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+};
+
+/* ---------- payslip image ---------- */
+function payslip(r,m){
+  const c=document.createElement('canvas');c.width=1000;c.height=700;const g=c.getContext('2d');
+  g.fillStyle='#f7f5ff';g.fillRect(0,0,1000,700);g.fillStyle='#2b1a8f';g.fillRect(0,0,1000,150);
+  g.fillStyle='#fff';g.font='800 52px "Bricolage Grotesque",sans-serif';g.fillText('Payslip',60,95);
+  const rows=[['Worker',r.name],['Pay month',new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})],['Amount',money(+r.salary)+' USDC'],['Marked as paid on',r.on]];
+  rows.forEach(([k,v],i)=>{const y=240+i*95;g.fillStyle='#6b63a0';g.font='26px "DM Sans",sans-serif';g.fillText(k,60,y);g.fillStyle='#1d1160';g.font='600 34px "DM Sans",sans-serif';g.textAlign='right';g.fillText(v,940,y);g.textAlign='left';g.fillStyle='#d8d0ff';g.fillRect(60,y+32,880,3)});
+  g.fillStyle='#6b63a0';g.font='20px "DM Sans",sans-serif';g.fillText('Employer\'s record. Not proof of an onchain transfer.',60,650);
+  const a=document.createElement('a');a.download=`payslip ${r.name.replace(/[^\p{L}\p{N} _-]/gu,'')} ${m}.png`;a.href=c.toDataURL();a.click();
+}
+
+/* ---------- motion ---------- */
+let hidden=false,timer;
+$('hide').onclick=e=>{
+  hidden=!hidden;clearInterval(timer);
+  const cells=[...document.querySelectorAll('#board b')];
+  e.target.textContent=hidden?'Show the problem again':'Show it with AnomaPay';
+  $('bt').textContent=hidden?'With AnomaPay: pay is hidden':'The problem: coworkers can see pay';
+  $('bn').textContent=hidden?'Example only. Transfers inside AnomaPay are not shown to coworkers.':'Example only, with made-up people. On a public wallet, payments like these can be looked up.';
+  const end=()=>{cells.forEach(b=>b.textContent=hidden?'●●●●':'$'+b.dataset.v);$('board').classList.toggle('private',hidden)};
+  if(still)return end();
+  let n=0;timer=setInterval(()=>{cells.forEach(b=>b.textContent=Array.from({length:4},()=>'#$%&@?0789'[Math.random()*10|0]).join(''));if(++n>12){clearInterval(timer);end()}},50);
+};
+const words=['Salaries stay between you','Paid on BNB Chain','No server holds your team list','Payslips in one click'];
+$('tick').innerHTML=[...words,...words,...words,...words].map(w=>`<span>${w}</span><span>✦</span>`).join('');
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(n=>io.observe(n));
+
+function canvas(c){const fit=()=>{c.width=innerWidth;c.height=innerHeight};fit();addEventListener('resize',fit);return c.getContext('2d')}
+const sky=canvas($('sky'));
+const bits=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),s:Math.random()*.0006+.0002,r:Math.random()*3+1,c:['#ffc83d','#ff5c7a','#35e0b5','#fff'][Math.random()*4|0]}));
+let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5);
+(function loop(){
+  const {width:w,height:h}=sky.canvas;sky.clearRect(0,0,w,h);
+  for(const b of bits){if(!still)b.y=(b.y-b.s+1)%1;sky.globalAlpha=.55;sky.fillStyle=b.c;sky.beginPath();sky.arc(b.x*w+mx*b.r*18,b.y*h,b.r,0,7);sky.fill()}
+  if(!still)requestAnimationFrame(loop);
+})();
+function burst(x,y){
+  if(still)return;
+  const c=el('canvas','confetti');document.body.append(c);const g=canvas(c);
+  const p=Array.from({length:130},()=>({x,y,vx:(Math.random()-.5)*16,vy:-Math.random()*15-3,c:['#ffc83d','#ff5c7a','#35e0b5','#6c47ff','#fff'][Math.random()*5|0],a:Math.random()*6}));
+  let n=0;(function f(){g.clearRect(0,0,c.width,c.height);for(const q of p){q.vy+=.45;q.x+=q.vx;q.y+=q.vy;q.a+=.2;g.save();g.translate(q.x,q.y);g.rotate(q.a);g.fillStyle=q.c;g.fillRect(-5,-3,10,6);g.restore()}if(++n<110)requestAnimationFrame(f);else c.remove()})();
+}
+render();
+</script>
+</body>
+</html>
