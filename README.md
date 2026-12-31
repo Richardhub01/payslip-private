@@ -3,6 +3,18 @@
 Pay a small team through AnomaPay without workers seeing each other's salaries.
 Built for the BNB Chain Privacy Hackathon (AnomaPay track).
 
+Live site: https://payslip-private.vercel.app
+
+## How it uses AnomaPay
+- Each worker creates an AnomaPay request link (USDC on BNB Chain) and sends it to the employer once.
+- The site reads the worker's Pay Address from that link and makes a new link with their salary.
+- The employer opens it and approves the payment inside AnomaPay.
+- It explains in plain words what stays private and what doesn't.
+
+## Try it
+Press **Load sample team**. The demo worker has a real 1 USDC link to the developer's test account,
+so you can see AnomaPay open. Approving it spends real money, so please don't pay.
+
 ## What it does
 - Keeps a team list in the browser (localStorage). There is no server.
 - Builds an AnomaPay payment link (USDC on BNB Chain) for each worker.

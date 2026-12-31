@@ -92,13 +92,18 @@ form button{width:100%;background:var(--coral);color:var(--ink)}
 .sum .go{background:var(--ink);color:var(--mint);animation:glow 2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 8px #1d116030}}
 .month{width:auto;display:inline-block;margin:0 0 20px}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:10px 0 26px}
+.steps li{counter-increment:s;background:var(--paper);color:var(--ink);border-radius:24px;padding:24px;font-weight:600}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);font:800 1.4rem "Bricolage Grotesque",sans-serif;margin-bottom:14px}
+.steps a{color:var(--violet)}
+.msg{margin-top:14px;max-width:70ch;white-space:pre-line;user-select:all}
 .truth{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .truth div{border-radius:24px;padding:28px;color:var(--ink)}
 .truth ul{padding-left:20px}
 .truth li{margin-bottom:10px}
 footer{padding:50px 0 40px;color:#c9c0ff;font-size:.95rem}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
-@media(max-width:860px){.hero,.cols,.truth{grid-template-columns:minmax(0,1fr)}.worker{grid-template-columns:52px 1fr}.acts{grid-column:1/-1;justify-content:flex-start}nav .links a:first-child{display:none}}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}.hero,.cols,.truth{grid-template-columns:minmax(0,1fr)}.worker{grid-template-columns:52px 1fr}.acts{grid-column:1/-1;justify-content:flex-start}nav .links a:first-child{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}h1 span,.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -154,12 +159,23 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
         <label>Name<input id="name" maxlength="40" autocomplete="off" placeholder="Ada Obi"></label>
         <label>Monthly salary in USDC<input id="salary" inputmode="decimal" placeholder="250"></label>
         <label>Their AnomaPay request link<textarea id="link" placeholder="https://anomapay.app/personal/pay/..."></textarea></label>
-        <p class="note" style="margin:-4px 0 8px">Ask your worker to create a request for any amount and send you the link. You only do this once.</p>
+        <p class="note" style="margin:-4px 0 8px">Ask your worker to create a request for any amount and send you the link. You only do this once. <a href="#getlink">How do they get it?</a></p>
         <p class="err" id="err" role="alert"></p>
         <button>Add to team</button>
       </form>
       <div id="team" aria-live="polite"></div>
     </div>
+  </section>
+
+  <section id="getlink">
+    <h2 class="reveal">How your worker gets their link</h2>
+    <ol class="steps">
+      <li class="reveal">Open <a href="https://anomapay.app" target="_blank" rel="noopener noreferrer">anomapay.app</a> and sign up.</li>
+      <li class="reveal">Go to Payments and create a payment request in USDC on BNB Chain. Any amount is fine.</li>
+      <li class="reveal">Copy the link and send it to your employer.</li>
+    </ol>
+    <button id="copy" type="button">Copy this message for your worker</button>
+    <p id="msg" class="msg" role="status"></p>
   </section>
 
   <section id="privacy">
@@ -195,6 +211,9 @@ function addressFromLink(link){
 }
 const payLink=(addr,amount)=>BASE+b58encode([...addr,...Array.from('bsc:usdc|'+amount,c=>c.charCodeAt(0))]);
 
+// The developer's test account, used only by the sample team's demo worker
+const DEMO_LINK='https://anomapay.app/personal/pay/hukGFK8v7GoAaMeo2F8VbnFpnKuNmP3FTHZdeP1prcH9wJbz66sceZScjdaAunsU1vE8eww8iDmRyNfzSt7VS1Maq8HRxEvY9tLmx81jNbQh6hB3GM6oeDGF9qXez481opRCWQmaczw9C6Q1HT58sf8fFhJNRXPpXM71S7pK7QsoSXbrHGKQdvXHqv3mArhjCqX5a';
+
 /* ---------- saved data ---------- */
 let data={team:[],paid:{}};
 try{data=JSON.parse(localStorage.getItem('psp'))||data}catch(e){}
@@ -226,7 +245,7 @@ function render(){
     total+=amt;rec?done++:left+=amt;
     const row=el('div','worker'+(w.id===newest?' new':''));
     const face=el('div','face',w.name[0].toUpperCase());face.style.background=`var(${colors[i%3]})`;
-    const info=el('div');info.append(el('h3','',w.name),el('div','',money(amt)+' USDC'+(w.addr?'':' (sample, no pay link)')));info.firstChild.style.margin=0;
+    const info=el('div');info.append(el('h3','',w.name),el('div','',money(amt)+' USDC'+(w.demo?' (demo: real money, please don\'t pay)':w.addr?'':' (sample, no pay link)')));info.firstChild.style.margin=0;
     const acts=el('div','acts');
     const btn=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;acts.append(b)};
     if(rec){
@@ -234,7 +253,7 @@ function render(){
       btn('Download payslip','',()=>payslip(rec,month));
       btn('Undo','ghost',()=>{delete data.paid[month][w.id];save();render()});
     }else{
-      if(w.addr){const a=el('a','btn','Pay in AnomaPay');a.href=payLink(w.addr,w.salary);a.target='_blank';a.rel='noopener noreferrer';acts.append(a)}
+      if(w.addr){const a=el('a','btn','Pay in AnomaPay');a.href=payLink(w.addr,w.salary);a.target='_blank';a.rel='noopener noreferrer';if(w.demo)a.onclick=e=>{if(!confirm('This is a demo link. If you approve it in AnomaPay, you send 1 real USDC to the developer\'s test account. Open it just to look?'))e.preventDefault()};acts.append(a)}
       btn('Mark as paid','ghost',e=>{
         (data.paid[month]=data.paid[month]||{})[w.id]={id:w.id,name:w.name,salary:w.salary,addr:w.addr,on:new Date().toLocaleDateString('en-GB',{dateStyle:'long'})};
         const r=e.target.getBoundingClientRect();save();slammed=w.id;render();slammed=null;burst(r.x+r.width/2,r.y);
@@ -246,7 +265,7 @@ function render(){
   if(!rows.length){
     const e=el('div','empty');e.append(el('h3','','No one on the team yet'),el('p','','Add your first worker, or load a sample team to look around.'));
     const b=el('button','','Load sample team');b.type='button';
-    b.onclick=()=>{data.team=[['Ada','850'],['Tunde','620'],['Zainab','1100']].map(([name,salary],i)=>({id:'s'+i,name,salary,addr:null}));save();render()};
+    b.onclick=()=>{data.team=[{id:'demo',name:'Demo worker',salary:'1',addr:addressFromLink(DEMO_LINK),demo:true},...[['Ada','850'],['Tunde','620'],['Zainab','1100']].map(([name,salary],i)=>({id:'s'+i,name,salary,addr:null}))];save();render()};
     e.append(b);box.append(e);
   }
   // next round figure above the payroll total
@@ -283,6 +302,17 @@ function payslip(r,m){
   g.fillStyle='#6b63a0';g.font='20px "DM Sans",sans-serif';g.fillText('Employer\'s record. Not proof of an onchain transfer.',60,650);
   const a=document.createElement('a');a.download=`payslip ${r.name.replace(/[^\p{L}\p{N} _-]/gu,'')} ${m}.png`;a.href=c.toDataURL();a.click();
 }
+
+/* ---------- message for the worker ---------- */
+const MESSAGE=`Hi! I'll pay your salary through AnomaPay. Please:
+1. Sign up at https://anomapay.app
+2. Go to Payments and create a payment request in USDC on BNB Chain (any amount).
+3. Send me the link.
+Never send me your password or recovery phrase.`;
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(MESSAGE);$('msg').textContent='Copied. Now paste it to your worker.'}
+  catch(e){$('msg').textContent=MESSAGE}
+};
 
 /* ---------- motion ---------- */
 let hidden=false,timer;
